@@ -33,6 +33,34 @@ Watch a demo of Chaplin [here](https://youtu.be/qlHi0As2alQ).
 3. Install and run `ollama`, and pull the [`qwen3:4b`](https://ollama.com/library/qwen3:4b) model.
 4. Install [`uv`](https://github.com/astral-sh/uv).
 
+### Build a macOS app bundle
+
+You can package Chaplin as a native macOS application so that everything ships in
+a single `.app` bundle.
+
+1. Make sure the Auto-AVSR checkpoints are downloaded:
+   ```sh
+   ./setup.sh
+   ```
+2. Install PyInstaller (a standalone install is fine; `uv` also works):
+   ```sh
+   uv tool install pyinstaller
+   ```
+3. Build the app on macOS:
+   ```sh
+   python packaging/build_mac_app.py
+   ```
+   The resulting bundle will be written to `dist/Chaplin.app`. Double-click the
+   app to launch the webcam experience with the bundled models and configs.
+
+#### Automated macOS builds and tests (recommended)
+
+A macOS GitHub Actions workflow (`macos-ci`) automatically builds and tests the
+PyInstaller backend and SwiftUI shell on every push and pull request. You can
+also trigger it manually from the Actions tab (`Run workflow`). Each run uploads
+tarballs of the generated `Chaplin.app` bundle and SwiftUI build products as
+artifacts, so you don’t need to reproduce the macOS steps locally.
+
 ## Usage
 
 1. Run the following command:

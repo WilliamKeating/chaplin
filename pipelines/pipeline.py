@@ -5,9 +5,10 @@
 # Apache 2.0  (http://www.apache.org/licenses/LICENSE-2.0)
 
 import os
-import torch
 import pickle
 from configparser import ConfigParser
+
+import torch
 
 from pipelines.model import AVSR
 from pipelines.data.data_module import AVSRDataLoader
@@ -15,7 +16,7 @@ from pipelines.data.data_module import AVSRDataLoader
 
 class InferencePipeline(torch.nn.Module):
     def __init__(self, config_filename, detector="retinaface", face_track=False, device="cuda:0"):
-        super(InferencePipeline, self).__init__()
+        super().__init__()
         assert os.path.isfile(config_filename), f"config_filename: {config_filename} does not exist."
 
         config = ConfigParser()
@@ -30,8 +31,8 @@ class InferencePipeline(torch.nn.Module):
         model_v_fps = config.getfloat("model", "v_fps")
 
         # model configuration
-        model_path = config.get("model","model_path")
-        model_conf = config.get("model","model_conf")
+        model_path = config.get("model", "model_path")
+        model_conf = config.get("model", "model_conf")
 
         # language model configuration
         rnnlm = config.get("model", "rnnlm")
@@ -41,18 +42,19 @@ class InferencePipeline(torch.nn.Module):
         lm_weight = config.getfloat("decode", "lm_weight")
         beam_size = config.getint("decode", "beam_size")
 
-        self.dataloader = AVSRDataLoader(modality, speed_rate=input_v_fps/model_v_fps, detector=detector)
+        self.dataloader = AVSRDataLoader(modality, speed_rate=input_v_fps / model_v_fps, detector=detector)
         self.model = AVSR(modality, model_path, model_conf, rnnlm, rnnlm_conf, penalty, ctc_weight, lm_weight, beam_size, device)
         if face_track and self.modality in ["video", "audiovisual"]:
             if detector == "mediapipe":
                 from pipelines.detectors.mediapipe.detector import LandmarksDetector
+
                 self.landmarks_detector = LandmarksDetector()
             if detector == "retinaface":
                 from pipelines.detectors.retinaface.detector import LandmarksDetector
+
                 self.landmarks_detector = LandmarksDetector(device="cuda:0")
         else:
             self.landmarks_detector = None
-
 
     def process_landmarks(self, data_filename, landmarks_filename):
         if self.modality == "audio":
@@ -63,7 +65,6 @@ class InferencePipeline(torch.nn.Module):
             else:
                 landmarks = self.landmarks_detector(data_filename)
             return landmarks
-
 
     def forward(self, data_filename, landmarks_filename=None):
         assert os.path.isfile(data_filename), f"data_filename: {data_filename} does not exist."
